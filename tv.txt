@@ -1,4 +1,4 @@
-# 潮汕 + 央视 直播源  |  生成时间 2026-12-04 23:11:02
+# 潮汕 + 央视 直播源  |  生成时间 2026-12-05 22:41:05
 # 央视线路为长期静态源；汕头台为官方按天签名，每天需重新运行「更新潮汕央视直播源」
 
 央视频道,#genre#
@@ -22,10 +22,10 @@ CCTV16 奥林匹克,http://gmxw.7766.org:808/hls/169/index.m3u8
 CCTV17 农业农村,http://219.147.245.238:25480/newlive/live/hls/17/live.m3u8
 
 汕头电视台,#genre#
-汕头新闻综合,https://sttv-hls.strtv.cn/lKGXIQa/500/8slfG0I.m3u8?sign=2110d5b0871eedd769bec1ebffd43158&t=6b14b626
-汕头经济生活,https://sttv-hls.strtv.cn/7xjJK9d/500/i127fj0.m3u8?sign=67c92b1954e441639d21df51a008a129&t=6b14b626
-汕头102.5音乐广播,https://sttv-hls.strtv.cn/s7k681h/64/91bsfk0.m3u8?sign=03f3bd38b1394f7fba31223bafe614af&t=6b14b626
-汕头107.2综合广播,https://sttv-hls.strtv.cn/Li7mg21/64/myLf70g.m3u8?sign=d49f8f09826d62bb7eb3c13618bafae2&t=6b14b626
+汕头新闻综合,https://sttv-hls.strtv.cn/lKGXIQa/500/f4sl9G0.m3u8?sign=1dbce32e253973d848f6c872b6f98a61&t=6b1600a1
+汕头经济生活,https://sttv-hls.strtv.cn/7xjJK9d/500/56279j0.m3u8?sign=1484e2b4544e8ebbd92b907fea51b51f&t=6b1600a1
+汕头102.5音乐广播,https://sttv-hls.strtv.cn/s7k681h/64/w5ba9k0.m3u8?sign=672bdb969754ed7c1e889979e29da221&t=6b1600a1
+汕头107.2综合广播,https://sttv-hls.strtv.cn/Li7mg21/64/95yL970.m3u8?sign=a7f491db9c944b26877a12d755158d65&t=6b1600a1
 
 潮州电视台,#genre#
 潮州公共,http://113.64.146.48:1688/hls/4/index.m3u8
