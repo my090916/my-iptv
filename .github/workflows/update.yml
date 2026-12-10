@@ -3,7 +3,7 @@ name: update-iptv
 on:
   schedule:
     # UTC 16:10 = 北京时间次日 00:10
-    - cron: "10 16 * * *"
+    -  cron: "10 */2 * * *"
   workflow_dispatch:
 
 permissions:
