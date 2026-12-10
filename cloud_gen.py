@@ -53,8 +53,6 @@ CCTV = [
 ST_CHANNELS = [
     ("汕头新闻综合", "lKGXIQa", 500, "汕头电视台"),
     ("汕头经济生活", "7xjJK9d", 500, "汕头电视台"),
-    ("汕头102.5音乐广播", "s7k681h", 64, "汕头广播"),
-    ("汕头107.2综合广播", "Li7mg21", 64, "汕头广播"),
 ]
 CZ_CHANNELS = [("潮州公共", "http://113.64.146.48:1688/hls/4/index.m3u8", "潮州电视台")]
 
@@ -121,7 +119,10 @@ def day_params_for(dt):
 
 def st_url(cid, r, o, b):
     lk = pathname(cid, o, b)
-    t = int(time.time()) + 93600
+    # t 固定为「当天 0 点 + 36 小时」（即次日 12:00），保证同一天任意时刻
+    # 生成的 URL 完全一致 → 同一天多次运行不会产生多余的 commit。
+    # 服务器只校验 t 在未来，实测该值在当天内始终有效。
+    t = o // 1000 + 36 * 3600
     ts = format(t, "x")
     sign = hashlib.md5(f"{SALT}/{cid}/{r}/{lk}.m3u8{ts}".encode()).hexdigest()
     return f"{HOST}/{cid}/{r}/{lk}.m3u8?sign={sign}&t={ts}"
@@ -157,7 +158,7 @@ def build_lines(forecast=1):
 
 def gen_txt(groups):
     """TVBox txt 格式：频道名,url#url   （一套为主，备用用 # 并列）"""
-    out = ["# 潮汕 + 央视 直播源  |  生成时间 %s" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    out = ["# 潮汕 + 央视 直播源  |  生成日期 %s（当日有效）" % datetime.datetime.now().strftime("%Y-%m-%d"),
            "# 央视线路为长期静态源；汕头台为官方按天签名，每天需重新运行「更新潮汕央视直播源」",
            ""]
     for gname, items in groups:
