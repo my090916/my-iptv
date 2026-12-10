@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
 """
 潮汕 + 央视 直播源 生成器（TVBox / PotPlayer 通用）
-=====================================================
-【央视 18 台】静态公网源，长期有效，无需每日更新
-    主线路：219.147.245.238:25480（2026-10-21 实测 hls/1~17 全部可用，已逐台抽帧核对台标）
-    备用线路：74.91.26.218:82（已抽帧核对：cctv9hd=CCTV9、cctv12hd=CCTV12、cctv5p=CCTV5+、cctv1hd=实际CCTV8）
-    CCTV16 来自 gmxw.7766.org:808/hls/169（已抽帧核对为奥林匹克频道体育赛事）
+
+【央视 18 台】静态公网源，长期有效，无需每日更新。
+    主线路：219.147.245.238:25480（hls/1~17，已逐台抽帧核对台标）
+    备用线路：每台各配 2 条，2026-12-10 本地网络实测可用，播主线路失败时 TVBox 自动切换。
 
 【潮汕台】
-    汕头 4 个频道：橄榄台官方源，采用「按天」动态签名 → 每天必须重新运行本脚本！
-    潮州公共：113.64.146.48:1688（静态，但首连较慢）
+    汕头 2 个频道：橄榄台官方源，按天动态签名 → 隔天必须重新生成。
+    潮州公共：113.64.146.48:1688（静态）
 
-用法：直接运行本脚本，即在 output 目录重新生成全部源文件。
+用法：直接运行本脚本，即在脚本目录重新生成 tv.txt / tv.m3u。
 """
+
 import hashlib
 import time
 import datetime
@@ -26,28 +26,44 @@ HOST = "https://sttv-hls.strtv.cn"
 UA = ("Mozilla/5.0 (Linux; Android 12; MI 9 Build/SKQ1.200826.002) "
       "AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/100.0 Mobile Safari/537.36")
 
-# ---------- 央视：已验证的静态线路 ----------
-# (频道名, 主线路, 备用线路 or None)
+# ---------- 央视：主线路 + 备用线路（(频道名, 主线路, [备用线路...])）----------
 CCTV = [
-    ("CCTV1 综合",      "http://219.147.245.238:25480/newlive/live/hls/1/live.m3u8",  None),
-    ("CCTV2 财经",      "http://219.147.245.238:25480/newlive/live/hls/2/live.m3u8",  None),
-    ("CCTV3 综艺",      "http://219.147.245.238:25480/newlive/live/hls/3/live.m3u8",  None),
-    ("CCTV4 中文国际",  "http://219.147.245.238:25480/newlive/live/hls/4/live.m3u8",  None),
-    ("CCTV5 体育",      "http://219.147.245.238:25480/newlive/live/hls/5/live.m3u8",  None),
-    ("CCTV5+ 体育赛事", "http://219.147.245.238:25480/newlive/live/hls/6/live.m3u8",  "http://74.91.26.218:82/live/cctv5p.m3u8"),
-    ("CCTV6 电影",      "http://219.147.245.238:25480/newlive/live/hls/7/live.m3u8",  None),
-    ("CCTV7 国防军事",  "http://219.147.245.238:25480/newlive/live/hls/8/live.m3u8",  None),
-    ("CCTV8 电视剧",    "http://219.147.245.238:25480/newlive/live/hls/9/live.m3u8",  None),
-    ("CCTV9 纪录",      "http://219.147.245.238:25480/newlive/live/hls/10/live.m3u8", "http://74.91.26.218:82/live/cctv9hd.m3u8"),
-    ("CCTV10 科教",     "http://219.147.245.238:25480/newlive/live/hls/11/live.m3u8", None),
-    ("CCTV11 戏曲",     "http://219.147.245.238:25480/newlive/live/hls/12/live.m3u8", None),
-    ("CCTV12 社会与法", "http://219.147.245.238:25480/newlive/live/hls/13/live.m3u8", "http://74.91.26.218:82/live/cctv12hd.m3u8"),
-    ("CCTV13 新闻",     "http://219.147.245.238:25480/newlive/live/hls/14/live.m3u8", None),
-    ("CCTV14 少儿",     "http://219.147.245.238:25480/newlive/live/hls/15/live.m3u8", None),
-    ("CCTV15 音乐",     "http://219.147.245.238:25480/newlive/live/hls/16/live.m3u8", None),
-    ("CCTV16 奥林匹克", "http://gmxw.7766.org:808/hls/169/index.m3u8",                None),
-    ("CCTV17 农业农村", "http://219.147.245.238:25480/newlive/live/hls/17/live.m3u8", None),
+    ("CCTV1 综合", "http://219.147.245.238:25480/newlive/live/hls/1/live.m3u8", ["http://38.75.136.137:98/gslb/dsdqbv/cctv1hd.m3u8?auth=test20251009", "http://198.204.228.26/live/cctv1hd.m3u8"]),
+    ("CCTV2 财经", "http://219.147.245.238:25480/newlive/live/hls/2/live.m3u8", ["http://192.151.150.154/live/cctv2hd.m3u8", "http://204.12.221.218:8181/3m1080p/cctv2.m3u8"]),
+    ("CCTV3 综艺", "http://219.147.245.238:25480/newlive/live/hls/3/live.m3u8", ["http://74.91.26.218:82/live/cctv3hd.m3u8", "http://107.150.60.122/live/cctv3hd.m3u8"]),
+    ("CCTV4 中文国际", "http://219.147.245.238:25480/newlive/live/hls/4/live.m3u8", ["http://38.75.136.137:98/gslb/dsdqpub/cctv4k.m3u8?auth=testpub", "http://74.91.26.218:82/live/cctv4hd.m3u8"]),
+    ("CCTV5 体育", "http://219.147.245.238:25480/newlive/live/hls/5/live.m3u8", ["http://38.75.136.137:98/gslb/dsdqpub/cctv5p.m3u8?auth=testpub", "http://107.150.60.122/live/cctv5hd.m3u8"]),
+    ("CCTV5+ 体育赛事", "http://219.147.245.238:25480/newlive/live/hls/6/live.m3u8", ["http://120.76.248.139/live/bfgd/4200000246.m3u8", "http://38.75.136.137:98/gslb/dsdqbv/cctv5p.m3u8?auth=test20251009"]),
+    ("CCTV6 电影", "http://219.147.245.238:25480/newlive/live/hls/7/live.m3u8", ["http://198.204.228.26/live/cctv6hd.m3u8", "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv6hd"]),
+    ("CCTV7 国防军事", "http://219.147.245.238:25480/newlive/live/hls/8/live.m3u8", ["http://74.91.26.218:82/live/cctv7hd.m3u8", "http://107.150.60.122/live/cctv7hd.m3u8"]),
+    ("CCTV8 电视剧", "http://219.147.245.238:25480/newlive/live/hls/9/live.m3u8", ["http://74.91.26.218:82/live/cctv8hd.m3u8", "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv8k"]),
+    ("CCTV9 纪录", "http://219.147.245.238:25480/newlive/live/hls/10/live.m3u8", ["http://192.151.150.154/live/cctv9hd.m3u8", "http://74.91.26.218:82/live/cctv9hd.m3u8"]),
+    ("CCTV10 科教", "http://219.147.245.238:25480/newlive/live/hls/11/live.m3u8", ["http://38.75.136.137:98/gslb/dsdqbv/cctv10hd.m3u8?auth=test20251009", "http://74.91.26.218:82/live/cctv10hd.m3u8"]),
+    ("CCTV11 戏曲", "http://219.147.245.238:25480/newlive/live/hls/12/live.m3u8", ["http://38.75.136.137:98/gslb/dsdqbv/cctv11hd.m3u8?auth=test20251009", "http://74.91.26.218:82/live/cctv11hd.m3u8"]),
+    ("CCTV12 社会与法", "http://219.147.245.238:25480/newlive/live/hls/13/live.m3u8", ["http://74.91.26.218:82/live/cctv12hd.m3u8", "http://38.75.136.137:98/gslb/dsdqpub/cctv12hd.m3u8?auth=testpub"]),
+    ("CCTV13 新闻", "http://219.147.245.238:25480/newlive/live/hls/14/live.m3u8", ["http://120.76.248.139/live/bfgd/4200000067.m3u8", "http://38.75.136.137:98/gslb/dsdqbv/cctv13hd.m3u8?auth=test20251009"]),
+    ("CCTV14 少儿", "http://219.147.245.238:25480/newlive/live/hls/15/live.m3u8", ["http://38.75.136.137:98/gslb/dsdqbv/cctv14hd.m3u8?auth=test20251009", "http://74.91.26.218:82/live/cctv14hd.m3u8"]),
+    ("CCTV15 音乐", "http://219.147.245.238:25480/newlive/live/hls/16/live.m3u8", ["http://198.204.228.26/live/cctv15hd.m3u8", "http://204.12.221.218:8181/3m1080p/cctv15.m3u8"]),
+    ("CCTV16 奥林匹克", "http://gmxw.7766.org:808/hls/169/index.m3u8", ["http://38.75.136.137:98/gslb/dsdqbv/cctv16hd.m3u8?auth=test20251009", "http://38.75.136.137:98/gslb/dsdqpub/cctv16hd.m3u8?auth=testpub"]),
+    ("CCTV17 农业农村", "http://219.147.245.238:25480/newlive/live/hls/17/live.m3u8", ["http://74.91.26.218:82/live/cctv17hd.m3u8", "http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv17hd"]),
 ]
+
+
+# ---------- 备用线路热更新 ----------
+# 若脚本同目录存在 cctv_backup.json（由 probe_backup.py 测速生成），
+# 则用其中的实测可用线路覆盖上面的静态备用配置，实现"备用线路不掉队"。
+try:
+    _bp = os.path.join(OUT, "cctv_backup.json")
+    if os.path.exists(_bp):
+        _bk = json.load(open(_bp, encoding="utf-8"))
+        _new = []
+        for _name, _main, _baks in CCTV:
+            _key = _name.split(" ")[0]
+            _fresh = [u for u, ms in _bk.get(_key, []) if u != _main and ms <= 2500]
+            _new.append((_name, _main, (_fresh or _baks)[:2]))
+        CCTV = _new
+except Exception as _e:
+    print("备用线路热更新跳过：", _e)
 
 # ---------- 潮汕 ----------
 ST_CHANNELS = [
@@ -119,9 +135,7 @@ def day_params_for(dt):
 
 def st_url(cid, r, o, b):
     lk = pathname(cid, o, b)
-    # t 固定为「当天 0 点 + 36 小时」（即次日 12:00），保证同一天任意时刻
-    # 生成的 URL 完全一致 → 同一天多次运行不会产生多余的 commit。
-    # 服务器只校验 t 在未来，实测该值在当天内始终有效。
+    # t 固定为「当天 0 点 + 36 小时」，同一天任意时刻生成的 URL 完全一致，避免重复 commit
     t = o // 1000 + 36 * 3600
     ts = format(t, "x")
     sign = hashlib.md5(f"{SALT}/{cid}/{r}/{lk}.m3u8{ts}".encode()).hexdigest()
@@ -129,15 +143,14 @@ def st_url(cid, r, o, b):
 
 
 def build_lines(forecast=1):
-    """返回 [(分组, 频道名, [线路...])]
+    """返回 [(分组, [(频道名, [线路...])])]
 
-    注意：汕头服务器只认「当天」路径（0点毫秒 + 星期奇偶），
-    且 sign 的 t 必须是当下的时间戳；实测预生成未来日期一律返回 400，
-    因此不要依赖 forecast > 1 做离线预置，forecast 仅保留作调试用。
+    汕头服务器只认「当天」路径（0点毫秒 + 星期奇偶），sign 的 t 必须为当下时间戳；
+    实测预生成未来日期一律返回 400，forecast 仅保留作调试用。
     """
     groups = [("央视频道", [])]
-    for name, main, bak in CCTV:
-        urls = [main] + ([bak] if bak else [])
+    for name, main, baks in CCTV:
+        urls = [main] + [u for u in (baks or []) if u and u != main]
         groups[0][1].append((name, urls))
 
     tz = datetime.timezone(datetime.timedelta(hours=8))
@@ -157,9 +170,9 @@ def build_lines(forecast=1):
 
 
 def gen_txt(groups):
-    """TVBox txt 格式：频道名,url#url   （一套为主，备用用 # 并列）"""
-    out = ["# 潮汕 + 央视 直播源  |  生成日期 %s（当日有效）" % datetime.datetime.now().strftime("%Y-%m-%d"),
-           "# 央视线路为长期静态源；汕头台为官方按天签名，每天需重新运行「更新潮汕央视直播源」",
+    """TVBox txt 格式：频道名,url#url（首条为主线路，其余为备用）"""
+    out = ["# 潮汕 + 央视 直播源  |  生成日期 %s（汕头台当日有效）" % datetime.datetime.now().strftime("%Y-%m-%d"),
+           "# 央视：静态源，已配 2 条备用线路；汕头台：官方按天签名，隔天需重新生成",
            ""]
     for gname, items in groups:
         out.append(f"{gname},#genre#")
