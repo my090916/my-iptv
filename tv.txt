@@ -1,4 +1,4 @@
-# 潮汕 + 央视 直播源  |  生成日期 2026-12-13（汕头台当日有效）
+# 潮汕 + 央视 直播源  |  生成日期 2026-12-14（汕头台当日有效）
 # 央视：静态源，已配 2 条备用线路；汕头台：官方按天签名，隔天需重新生成
 
 央视频道,#genre#
@@ -22,8 +22,8 @@ CCTV16 奥林匹克,http://gmxw.7766.org:808/hls/169/index.m3u8#http://38.75.136
 CCTV17 农业农村,http://219.147.245.238:25480/newlive/live/hls/17/live.m3u8#http://74.91.26.218:82/live/cctv17hd.m3u8#http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv17hd
 
 汕头电视台,#genre#
-汕头新闻综合,https://sttv-hls.strtv.cn/lKGXIQa/500/f4sl8G0.m3u8?sign=c80ebf9a9494bcd9dce14937f36ec868&t=6b1f69c0
-汕头经济生活,https://sttv-hls.strtv.cn/7xjJK9d/500/56278j0.m3u8?sign=40493b40a7f52aba6bc9d398c5d43830&t=6b1f69c0
+汕头新闻综合,https://sttv-hls.strtv.cn/lKGXIQa/500/dsgK4Xm.m3u8?sign=9ffd5c01f74e8c0beab99b8e4af6795f&t=6b20bb40
+汕头经济生活,https://sttv-hls.strtv.cn/7xjJK9d/500/d12fx4J.m3u8?sign=6075027e4901bb9bcd6b3ac2271fdb0f&t=6b20bb40
 
 潮州电视台,#genre#
 潮州公共,http://113.64.146.48:1688/hls/4/index.m3u8
