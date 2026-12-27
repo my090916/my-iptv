@@ -22,8 +22,8 @@ CCTV16 奥林匹克,http://gmxw.7766.org:808/hls/169/index.m3u8#http://38.75.136
 CCTV17 农业农村,http://219.147.245.238:25480/newlive/live/hls/17/live.m3u8#http://74.91.26.218:82/live/cctv17hd.m3u8#http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv17hd
 
 汕头电视台,#genre#
-汕头新闻综合,https://sttv-hls.strtv.cn/lKGXIQa/500/c3sl5G0.m3u8?sign=595becc9e6a185b7b6b6a57f3f9ba969&t=6b31dec0
-汕头经济生活,https://sttv-hls.strtv.cn/7xjJK9d/500/25275j0.m3u8?sign=a096681bfa302375ead945a2993dff56&t=6b31dec0
+汕头新闻综合,https://sttv-hls.strtv.cn/lKGXIQa/500/qsgKgXm.m3u8?sign=d497f50be99dc3920f6db6ef58e06d26&t=6b333040
+汕头经济生活,https://sttv-hls.strtv.cn/7xjJK9d/500/g22fxgJ.m3u8?sign=861c5cd7beb0f2bf87370ce6265199c9&t=6b333040
 
 潮州电视台,#genre#
 潮州公共,http://113.64.146.48:1688/hls/4/index.m3u8
