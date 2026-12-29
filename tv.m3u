@@ -108,8 +108,8 @@ http://74.91.26.218:82/live/cctv17hd.m3u8
 #EXTINF:-1 group-title="央视频道",CCTV17 农业农村
 http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv17hd
 #EXTINF:-1 group-title="汕头电视台",汕头新闻综合
-https://sttv-hls.strtv.cn/lKGXIQa/500/73slvG0.m3u8?sign=000be379628a06952b06dfbc086b2587&t=6b3481c0
+https://sttv-hls.strtv.cn/lKGXIQa/500/m3sgKsX.m3u8?sign=a794d4889f60ccdd989cd7ab0b1cbefe&t=6b35d340
 #EXTINF:-1 group-title="汕头电视台",汕头经济生活
-https://sttv-hls.strtv.cn/7xjJK9d/500/x427vj0.m3u8?sign=f2609f421078e0fac2fa75c3bf3f1b3f&t=6b3481c0
+https://sttv-hls.strtv.cn/7xjJK9d/500/c52fxsJ.m3u8?sign=34361ccc230eec9dd5c0474626376c2a&t=6b35d340
 #EXTINF:-1 group-title="潮州电视台",潮州公共
 http://113.64.146.48:1688/hls/4/index.m3u8
